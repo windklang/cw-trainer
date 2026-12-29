@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CW トレーナー</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header>
+  <h1>CW トレーナー</h1>
+  <nav aria-label="練習の種類">
+    <button data-mode="listen">聞き取り</button>
+    <button data-mode="send">例文を打つ</button>
+    <button data-mode="free">自由に打つ</button>
+  </nav>
+</header>
+
+<div class="layout">
+<main id="stage">
+  <button id="unlock" hidden>ここを押すと音が出ます</button>
+
+  <section id="listen" hidden>
+    <div class="bar">
+      <label>出題 <select id="listenKind"></select></label>
+      <label id="kochBox">文字数 <input id="kochCount" type="number" min="2" max="41"></label>
+      <label id="groupBox">1問の長さ <input id="groupLength" type="number" min="1" max="10"></label>
+      <label>答え方 <select id="answerBy">
+        <option value="type">文字を入力する</option>
+        <option value="key">パドルで打ち返す</option>
+      </select></label>
+    </div>
+    <p id="listenSet" class="note"></p>
+    <div class="board">
+      <p id="listenState" class="state" role="status"></p>
+      <div id="listenResult" class="chars" aria-live="polite"></div>
+      <form id="answerForm" autocomplete="off">
+        <input id="answer" aria-label="聞こえた文字" autocapitalize="characters" spellcheck="false">
+      </form>
+      <div id="keyedAnswer" class="keyed"></div>
+    </div>
+    <div class="actions">
+      <button id="listenMain" class="primary">始める</button>
+      <button id="replay">もう一度聞く</button>
+      <button id="answerUndo">1文字消す</button>
+    </div>
+    <p id="listenScore" class="note"></p>
+  </section>
+
+  <section id="send" hidden>
+    <div class="bar">
+      <label>例文 <select id="sendKind"></select></label>
+      <label><input id="showCode" type="checkbox"> 次の文字の符号を表示</label>
+    </div>
+    <details id="customBox">
+      <summary>自分で作った文を編集</summary>
+      <textarea id="customText" rows="5" aria-label="自分で作った文" placeholder="1行に1文ずつ（英字・数字・記号）"></textarea>
+      <button id="customSave">文を保存</button> <span id="customNote" class="note"></span>
+    </details>
+    <div class="board">
+      <div id="sentence" class="chars"></div>
+      <p id="sendHint" class="state" role="status"></p>
+    </div>
+    <div class="actions">
+      <button id="sendNext" class="primary">次の文</button>
+      <button id="sendRetry">最初から打つ</button>
+      <button id="sendModel">お手本を聞く</button>
+    </div>
+  </section>
+
+  <section id="free" hidden>
+    <div class="board">
+      <div id="freeText" class="free" aria-live="polite"></div>
+    </div>
+    <div class="actions">
+      <button id="freeUndo">1文字消す</button>
+      <button id="freeClear">すべて消す</button>
+    </div>
+    <p class="note">短点を8つ以上続けて打つと、最後の1語を消せます。読み取れない符号は □ になります。</p>
+  </section>
+
+  <div class="key">
+    <div class="now"><span>打った符号</span><output id="code"></output></div>
+    <canvas id="tape" aria-hidden="true"></canvas>
+    <div class="pads">
+      <div id="padL" class="pad"><b>左</b><span></span></div>
+      <div id="padR" class="pad"><b>右</b><span></span></div>
+    </div>
+    <p id="keyNote" class="note"></p>
+  </div>
+
+  <details id="weakBox">
+    <summary>苦手な文字</summary>
+    <p id="weak"></p>
+    <button id="weakClear">この練習の成績を消す</button>
+  </details>
+</main>
+
+<aside aria-label="設定">
+  <fieldset>
+    <legend>入力</legend>
+    <div class="choice">
+      <label><input type="radio" name="source" value="paddle"><span>パドル</span></label>
+      <label><input type="radio" name="source" value="keyboard"><span>キーボード</span></label>
+      <label><input type="radio" name="source" value="mouse"><span>マウス</span></label>
+    </div>
+    <p id="bindNote" class="note"></p>
+    <div id="bindBox">
+      <button id="learn">左右を登録</button>
+      <button id="unlearn">初期設定に戻す</button>
+    </div>
+    <label class="row"><input id="swap" type="checkbox"> 左右を反転する</label>
+    <label class="row">キーの動作
+      <select id="keyer">
+        <option value="A">アイアンビック A</option>
+        <option value="B">アイアンビック B</option>
+        <option value="straight">縦振れ（押した長さで打つ）</option>
+      </select>
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>出力</legend>
+    <label class="slide">音の高さ <output></output><input id="tone" type="range" min="300" max="1200" step="10" data-unit="Hz"></label>
+    <label class="slide">音量 <output></output><input id="volume" type="range" min="0" max="100" step="5" data-unit="%"></label>
+    <label class="slide">文字の速度（Character Speed）<output></output><input id="charWpm" type="range" min="5" max="40" data-unit="WPM"></label>
+    <label class="slide">全体の速度（Farnsworth Speed）<output></output><input id="effWpm" type="range" min="3" max="40" data-unit="WPM"></label>
+    <p class="note">全体の速度を下げると、文字の速さはそのままで、文字と文字の間だけが広がります。</p>
+    <button id="testTone">音を確かめる</button>
+  </fieldset>
+</aside>
+</div>
+</body>
+</html>
