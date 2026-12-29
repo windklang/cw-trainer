@@ -79,6 +79,9 @@ textarea { width: 100%; margin: 8px 0; font-family: var(--mono); }
 
 fieldset { border: 0; border-top: 2px solid var(--ink); margin: 0 0 24px; padding: 8px 0 0; min-width: 0; }
 legend { font-weight: 700; padding: 0 10px 0 0; }
+#presetPick, #presetForm { display: flex; gap: 6px; margin: 8px 0; }
+#preset, #presetName { flex: 1; min-width: 0; }
+#presetName { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; }
 .choice { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .choice label { flex: 1; text-align: center; cursor: pointer; background: var(--panel); }
 .choice span { display: block; padding: 7px 2px; }

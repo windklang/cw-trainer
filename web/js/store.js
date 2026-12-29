@@ -15,6 +15,35 @@ export const settings = {
 };
 export const saveSettings = () => save('cw.settings', settings);
 
+// プリセット：入力と出力の設定だけを名前付きで控える（出題の設定は含めない）
+const PRESET_KEYS = ['source', 'swap', 'keyer', 'tone', 'volume', 'charWpm', 'effWpm'];
+export let presets = load('cw.presets', []); // [{name, values}]
+export function currentPresetValues() {
+  const values = Object.fromEntries(PRESET_KEYS.map((k) => [k, settings[k]]));
+  const { paddle = null, keyboard = null } = settings.bindings;
+  return structuredClone({ ...values, bindings: { paddle, keyboard } });
+}
+export const matchingPreset = () => {
+  const now = JSON.stringify(currentPresetValues());
+  return presets.find((p) => JSON.stringify(p.values) === now);
+};
+export function savePreset(name) {
+  const preset = { name, values: currentPresetValues() };
+  const i = presets.findIndex((p) => p.name === name);
+  presets = i < 0 ? [...presets, preset] : presets.with(i, preset);
+  save('cw.presets', presets);
+}
+export function loadPreset(name) {
+  const preset = presets.find((p) => p.name === name);
+  if (!preset) return;
+  Object.assign(settings, structuredClone(preset.values));
+  saveSettings();
+}
+export function deletePreset(name) {
+  presets = presets.filter((p) => p.name !== name);
+  save('cw.presets', presets);
+}
+
 export let custom = load('cw.custom', []);
 export function setCustom(list) { custom = list; save('cw.custom', list); }
 

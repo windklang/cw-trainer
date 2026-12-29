@@ -300,6 +300,9 @@ $('weakClear').onclick = () => { store.clearStats(mode); renderWeak(); };
 
 // ---------- 設定 ----------
 function renderInput() {
+  for (const r of sources) r.checked = r.value === s.source;
+  $('swap').checked = s.swap;
+  $('keyer').value = s.keyer;
   const b = bindingsFor(s);
   const names = (side) => b[side].map(signalName).join('・');
   const auto = s.source === 'paddle' && !s.bindings.paddle;
@@ -319,15 +322,14 @@ function changed() {
   input.releaseAll();
   store.saveSettings();
   renderInput();
+  renderPresets();
 }
 
-for (const r of document.querySelectorAll('[name=source]')) {
-  r.checked = r.value === s.source;
+const sources = document.querySelectorAll('[name=source]');
+for (const r of sources) {
   r.onchange = () => { s.source = r.value; changed(); };
 }
-$('swap').checked = s.swap;
 $('swap').onchange = (e) => { input.releaseAll(); s.swap = e.target.checked; changed(); };
-$('keyer').value = s.keyer;
 $('keyer').onchange = (e) => { input.releaseAll(); s.keyer = e.target.value; changed(); };
 
 $('learn').onclick = async () => {
@@ -362,8 +364,53 @@ for (const id of sliders) {
     renderSliders();
     sound.apply();
     store.saveSettings();
+    renderPresets();
   };
 }
+
+// ---------- プリセット ----------
+function renderPresets(message = '') {
+  const { presets } = store;
+  const match = store.matchingPreset();
+  const chosen = match?.name ?? $('preset').value;
+  $('preset').replaceChildren(...presets.map((p) => option(p.name, p.name)));
+  if (presets.some((p) => p.name === chosen)) $('preset').value = chosen;
+  $('presetPick').hidden = !presets.length;
+  $('presetNote').textContent = message
+    || (match ? `いまの設定は「${match.name}」と同じです。`
+      : presets.length ? 'いまの設定は、どのプリセットとも違います。' : '下の「入力」と「出力」の設定に名前を付けて保存できます。');
+  renderPresetSave();
+}
+function renderPresetSave() {
+  const name = $('presetName').value.trim();
+  $('presetSave').textContent = store.presets.some((p) => p.name === name) ? '上書き' : '保存';
+}
+$('presetName').oninput = renderPresetSave;
+$('presetForm').onsubmit = (e) => {
+  e.preventDefault();
+  const name = $('presetName').value.trim();
+  if (!name) return;
+  store.savePreset(name);
+  $('presetName').value = '';
+  renderPresets(`「${name}」に保存しました。`);
+  $('preset').value = name;
+};
+$('presetLoad').onclick = () => {
+  const name = $('preset').value;
+  input.releaseAll();
+  store.loadPreset(name);
+  renderSliders();
+  renderInput();
+  sound.apply();
+  renderPresets(`「${name}」を呼び出しました。`);
+  $('preset').value = name;
+};
+$('presetDelete').onclick = () => {
+  const name = $('preset').value;
+  if (!confirm(`プリセット「${name}」を削除しますか？`)) return;
+  store.deletePreset(name);
+  renderPresets(`「${name}」を削除しました。`);
+};
 $('testTone').onclick = () => play('CQ CQ');
 $('unlock').onclick = () => sound.unlock().then(showUnlock);
 
@@ -418,5 +465,6 @@ $('freeClear').onclick = () => { free.text = ''; free.render(); };
 
 renderSliders();
 renderInput();
+renderPresets();
 showUnlock();
 show(location.hash.replace(/^#\/?/, '')); // 「#send」だと、その欄まで画面が動いてしまうので「/」を挟む
