@@ -1,0 +1,8 @@
+services:
+  cw-trainer:
+    build: .
+    image: cw-trainer:local
+    container_name: cw-trainer
+    ports:
+      - "${CW_PORT:-8790}:80"
+    restart: unless-stopped
