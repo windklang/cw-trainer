@@ -11,6 +11,15 @@ const s = store.settings;
 const pretty = (code) => code.replace(/\./g, '・').replace(/-/g, '−');
 const el = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
 
+/** 符号を図形で描く（文字の「−」は並べるとつながって見え、数えられないため） */
+function codeMarks(code) {
+  const box = el('marks', '');
+  box.role = 'img';
+  box.ariaLabel = pretty(code);
+  box.append(...[...code].map((c) => Object.assign(document.createElement('i'), { className: c === '-' ? 'dah' : 'dit' })));
+  return box;
+}
+
 // ---------- 音・キー ----------
 const sound = new Sound(() => s);
 const tape = new Tape($('tape'));
@@ -233,15 +242,15 @@ const send = {
       const box = document.createElement('div'); // 単語の途中で改行しない
       for (const c of word) {
         const cls = i === this.pos ? 'cur' : i < this.pos ? 'ok' : '';
-        box.append(el(`${cls} ${this.misses.has(i) ? 'bad' : ''}`, c));
+        const cell = el(`${cls} ${this.misses.has(i) ? 'bad' : ''}`, c);
+        if (s.showCode) cell.append(codeMarks(CODE[c]));
+        box.append(cell);
         i++;
       }
       i++; // 空白の分
       return box;
     }));
-    const next = this.text[this.pos];
-    const code = s.showCode && next ? `次は ${next}　${pretty(CODE[next])}` : '';
-    $('sendHint').textContent = [message, code].filter(Boolean).join('　');
+    $('sendHint').textContent = message;
     $('customBox').hidden = s.sendKind !== 'custom';
     for (const id of ['sendRetry', 'sendModel']) $(id).disabled = !this.text;
   },
@@ -272,7 +281,7 @@ function show(name) {
   mode = name in modes ? name : 'listen';
   for (const key of Object.keys(modes)) $(key).hidden = key !== mode;
   for (const b of document.querySelectorAll('[data-mode]')) b.toggleAttribute('aria-current', b.dataset.mode === mode);
-  history.replaceState(null, '', `#${mode}`);
+  history.replaceState(null, '', `#/${mode}`);
   modes[mode].enter();
   renderWeak();
 }
@@ -410,4 +419,4 @@ $('freeClear').onclick = () => { free.text = ''; free.render(); };
 renderSliders();
 renderInput();
 showUnlock();
-show(location.hash.slice(1));
+show(location.hash.replace(/^#\/?/, '')); // 「#send」だと、その欄まで画面が動いてしまうので「/」を挟む
