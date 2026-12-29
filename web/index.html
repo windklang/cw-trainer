@@ -100,6 +100,19 @@
 
 <aside aria-label="設定">
   <fieldset>
+    <legend>プリセット</legend>
+    <div id="presetPick">
+      <select id="preset" aria-label="保存したプリセット"></select>
+      <button id="presetLoad">呼び出す</button>
+      <button id="presetDelete">削除</button>
+    </div>
+    <form id="presetForm" autocomplete="off">
+      <input id="presetName" maxlength="30" placeholder="名前（例：パドル 18WPM）" aria-label="プリセットの名前" required>
+      <button id="presetSave">保存</button>
+    </form>
+    <p id="presetNote" class="note" role="status"></p>
+  </fieldset>
+  <fieldset>
     <legend>入力</legend>
     <div class="choice">
       <label><input type="radio" name="source" value="paddle"><span>パドル</span></label>
