@@ -48,6 +48,12 @@ input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(-
 .chars .cur { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .chars .bad { color: var(--bad); text-decoration: underline wavy; text-underline-offset: 5px; }
 .chars small { display: inline-block; width: 100%; font-size: .8rem; font-weight: 400; min-height: 1.2em; }
+#sentence { row-gap: 14px; }
+#sentence div { gap: 6px 9px; margin-right: .8em; }
+#sentence .marks { display: flex; justify-content: center; gap: 4px; min-width: 0; padding: 5px 0 6px; border: 0; }
+.marks i { height: 5px; background: var(--ink); }
+.marks .dit { width: 5px; border-radius: 50%; }
+.marks .dah { width: 14px; border-radius: 2px; }
 #answer { width: 100%; font: 600 1.75rem var(--mono); text-transform: uppercase; background: none; border: 0; border-bottom: 2px solid var(--line); padding: 4px; }
 .keyed, .free { font: 600 1.75rem/1.4 var(--mono); min-height: 1.4em; overflow-wrap: anywhere; white-space: pre-wrap; }
 .keyed { border-bottom: 2px solid var(--line); }
